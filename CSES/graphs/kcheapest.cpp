@@ -2,32 +2,11 @@
 
 using namespace std;
 using ll = long long int;
-
-priority_queue<ll, vector<ll>, greater<ll>> paths;
-bool visited[100001];
+template <typename T>
+using min_q = priority_queue<T, vector<T>, greater<T>>;
 
 size_t n, m;
 int k;
-
-void dfs(size_t cur, ll cost, vector<vector<pair<size_t, ll>>> &flights) {
-
-    if (cur == n - 1) {
-        paths.push(cost);
-        return;
-    }
-
-    if (visited[cur]) {
-        return;
-    }
-
-    visited[cur] = true;
-
-    for (auto [to, c] : flights[cur]) {
-        dfs(to, cost + c, flights);
-    }
-
-    visited[cur] = false;
-}
 
 int main() {
     cin >> n >> m >> k;
@@ -46,11 +25,31 @@ int main() {
         flights[from].push_back({to, c});
     }
 
-    dfs(0, 0, flights);
+    vector<size_t> cnt(n, 0);
+    min_q<pair<ll, size_t>> q;
+    q.push({0, 0});
 
-    while (k--) {
-        cout << paths.top() << " ";
-        paths.pop();
+    // dijkstras but t he kth time yk?
+    // this algorithm guarantees that the first time I reach a node, it will be
+    // the cheapest way to get there!
+
+    while (!q.empty()) {
+        auto [cost, cur] = q.top();
+        q.pop();
+
+        if (cnt[cur] >= k) {
+            continue;
+        }
+
+        if (cur == n - 1) {
+            cout << cost << ' ';
+        }
+
+        cnt[cur]++;
+
+        for (auto [to, c] : flights[cur]) {
+            q.push({c + cost, to});
+        }
     }
 
     cout << '\n';
